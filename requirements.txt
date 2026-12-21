@@ -1,0 +1,9 @@
+rasterio==1.5.2
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+pyproj==3.8.0
+osmium==4.4.0
+Pillow==13.0.0
+swmm-toolkit==0.17.0
+matplotlib==3.11.2

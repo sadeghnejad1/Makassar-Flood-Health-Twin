@@ -1,0 +1,27 @@
+{
+  "dem.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S06_00_E119_00_DEM/Copernicus_DSM_COG_10_S06_00_E119_00_DEM.tif",
+    "date": "2026-12-21",
+    "sha256": "70ee82eb787725dee42cc3e0d5544befaa2ed2c338ef83f708728c824ea01c17"
+  },
+  "lc.tif": {
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S06E117_Map.tif",
+    "date": "2026-12-21",
+    "sha256": "94f97e442bfb63d1bcc293208da00386bff63674d774d492519fd483d3a44385"
+  },
+  "rain.json": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-5.14&longitude=119.45&start_date=2023-02-12&end_date=2023-02-14&hourly=precipitation&models=era5&timezone=Asia%2FMakassar",
+    "date": "2026-12-21",
+    "sha256": "1e1de67813a2c107dab607612d4a5a9bebe56e5d05c73fe7a0b221338d9f7e21"
+  },
+  "sulawesi.osm.pbf": {
+    "url": "https://download.geofabrik.de/asia/indonesia/sulawesi-latest.osm.pbf",
+    "date": "2026-12-21",
+    "sha256": "416b86159e904f88a33d4a115280067a06c3b5b51b00642b38b62b06a4083e88"
+  },
+  "three.min.js": {
+    "url": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+    "date": "2026-12-21",
+    "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+  }
+}
