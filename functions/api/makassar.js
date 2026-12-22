@@ -14,7 +14,7 @@ export async function onRequestPost({request,env}){
   if(mode==="config")return browser&&browser!==weather?json({key:browser}):json({},503);
   if(mode!=="conditions"||url.search!=="?mode=conditions")return json({},400);
   if(!weather||browser===weather)return json({error:"configuration"},503);
-  let stage="throttle";
+  let stage="throttle",timer;
   try{
     // Per-edge throttle markers contain no Google data, keys, addresses or client identifiers.
     const marker=new Request(site+"/_makassar-weather-window");
@@ -22,8 +22,10 @@ export async function onRequestPost({request,env}){
     if(edge&&await edge.match(marker))return json({},429);
     if(edge)await edge.put(marker,new Response("1",{headers:{"Cache-Control":"public, max-age=10"}}));
     stage="transport";
+    const controller=new AbortController();
+    timer=setTimeout(()=>controller.abort(),7000);
     const response=await fetch("https://weather.googleapis.com/v1/currentConditions:lookup?location.latitude=-5.1340747&location.longitude=119.4390095&unitsSystem=METRIC",{
-      headers:{"X-Goog-Api-Key":weather,"Content-Type":"application/json"},signal:AbortSignal.timeout(7000),redirect:"error"
+      headers:{"X-Goog-Api-Key":weather,"Content-Type":"application/json"},signal:controller.signal,redirect:"manual"
     });
     if(response.status===429)return json({},429);
     if(!response.ok)return json({error:"provider",status:response.status},502);
@@ -32,4 +34,5 @@ export async function onRequestPost({request,env}){
     if(!Number.isFinite(data.temperature?.degrees)||!Number.isFinite(Date.parse(data.currentTime)))return json({error:stage},502);
     return json({temperature:data.temperature.degrees,weatherTime:data.currentTime});
   }catch{return json({error:stage},503);}
+  finally{if(timer!==undefined)clearTimeout(timer);}
 }

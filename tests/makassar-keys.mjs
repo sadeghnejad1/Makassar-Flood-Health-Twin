@@ -16,6 +16,8 @@ assert.equal((await check('config',origin,{...env,MAKASSAR_BROWSER_KEY:'private'
 assert.equal((await check('conditions&location=elsewhere'))[0],400);
 globalThis.fetch=async(url,init)=>{
  assert.equal(init.headers['X-Goog-Api-Key'],'private');
+ assert.equal(init.redirect,'manual');
+ assert.ok(init.signal instanceof AbortSignal);
  assert(!url.includes('private'));assert(url.startsWith('https://weather.googleapis.com/'));
  return Response.json({temperature:{degrees:27},currentTime:'2026-12-21T12:00:00Z',other:'private'});
 };
