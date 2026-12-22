@@ -1,6 +1,20 @@
-import {script,json,vector,globe} from './render.js';
+import {script,vector,globe} from './render.js';
 const scene={center:{lat:-5.1340747,lng:119.4390095},zoom:14,height:4400};
-export const api=mode=>json('/api/makassar?mode='+mode,{method:'POST',headers:{'X-Field-Map':'1'}});
+const pausedUntil=new Map();
+export async function api(mode){
+ if(Date.now()<(pausedUntil.get(mode)||0))throw Error('limit');
+ const res=await fetch('/api/makassar?mode='+mode,{
+   method:'POST',headers:{'X-Field-Map':'1'},signal:AbortSignal.timeout(9000)
+ });
+ if(res.status===429){
+   pausedUntil.set(mode,Date.now()+15*60*1000);
+   throw Error('limit');
+ }
+ if(!res.ok)throw Error('unavailable');
+ const data=await res.json();
+ if(mode!=='conditions'&&!data.key)throw Error('unavailable');
+ return data;
+}
 export function providers(host,D,R,onError){
  let vectorView,tiles,active,activeMode,config,controller,revision=0,seq=0;
  const [nw,ne,sw,se]=D.corners;
@@ -10,13 +24,14 @@ export function providers(host,D,R,onError){
  }
  const grouped=['#55c0d5','#188ebc','#0b5787','#164a3c','#c44118','#93231c','#3d392e'].map((color,i)=>({color,opacity:i<3?.64:.95}));
  function cancel(){revision++;seq++;active=null;host.hidden=true;vectorView?.traffic(false);tiles?.visible(false);}
- function fail(){cancel();controller?.abort();tiles=null;vectorView?.destroy();vectorView=null;host.replaceChildren();onError();}
+ function fail(reason){cancel();controller?.abort();tiles=null;vectorView?.destroy();vectorView=null;host.replaceChildren();onError(reason);}
  window.gm_authFailure=fail;
  async function open(mode){
    cancel();if(mode==='city')return;
    const rev=revision;
    const request=async()=>{
-    config??=await api('config');
+    // Never reuse a traffic authorization to start a new 3D session or vice versa.
+    if(mode==='traffic'?!vectorView:!tiles)config=await api(mode);
     if(rev!==revision)return;
     host.hidden=false;
     let div=host.querySelector('.'+mode);
@@ -43,7 +58,7 @@ export function providers(host,D,R,onError){
     activeMode=mode;
    };
    const timer=setTimeout(()=>{if(rev===revision)fail();},30000);
-   try{await request();}catch{if(rev===revision)fail();}finally{clearTimeout(timer);}
+   try{await request();}catch(e){if(rev===revision)fail(e.message);}finally{clearTimeout(timer);}
  }
  // Convert adjacent pixels to geographic runs. Polygon color represents depth, not building inundation.
  async function update(f,cells,flags,route){

@@ -8,7 +8,22 @@ I built the [interactive map](https://mikegeoai.com/makassar/) to see which neig
 
 The city view uses © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) building footprints under ODbL. Only 415 of 63,801 outlines have height or floor information. I use 3.2 m per floor or a 6 m default where both are missing. Google 3D detail depends on local coverage. Current traffic and weather provide context alongside the historical scenarios. Neither changes the simulated depths or routes. This is a research demonstration and cannot verify safe routes or current road closures.
 
+## Usage limits and fallback
+
+I use a local city model by default. Google imagery and traffic load on demand. When the usage check fails or a limit is reached, the local map keeps the selected scenario and hospital analysis. Current weather falls back to Open-Meteo. If both sources fail, the map shows that weather is unavailable.
+
+| Website reservation | Per Pacific day | Per month | Per IP per day |
+| --- | ---: | ---: | ---: |
+| Traffic map launch | 120 | 3,500 | 24 |
+| Photorealistic 3D root session | 24 | 650 | 4 |
+| Current weather | 120 | 3,500 | 24 |
+
+These limits count website authorizations. Direct use of a browser key and other applications can still generate charges. On MikeGeoAI, the traffic map and weather counters are shared with San José.
+
 ## Run the web edition
+
+- For provider access, bind a Cloudflare D1 database as `TWIN_USAGE`, run the table definition in [limits.js](sanjose/limits.js) once, and set a random private `BUDGET_SALT` secret. Set `GOOGLE_PAUSED=1` to deny new authorizations. Never store secret values in the repository.
+- Run `node tests/limits.mjs` to check concurrent reservations and resets. With Python Playwright and Chromium installed, run `python tests/makassar_fallback.py` to simulate exhausted limits offline.
 
 The live edition is in [dist/makassar](dist/makassar). The standalone Makassar_Twin.html and screenshot below show the earlier terrain explorer.
 

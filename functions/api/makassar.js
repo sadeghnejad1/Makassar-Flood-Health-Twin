@@ -1,5 +1,7 @@
 // Only the referrer-restricted browser credential is ever sent to a client.
+import {reserve} from "../../sanjose/limits.js";
 const site="https://mikegeoai.com";
+const products=new Map([["traffic","city"],["tiles","photo3d"],["conditions","weather"]]);
 const json=(data,status=200)=>Response.json(data,{status,headers:{
   "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",
   "Cross-Origin-Resource-Policy":"same-origin"
@@ -11,17 +13,19 @@ export async function onRequestPost({request,env}){
     return json({},403);
   const mode=url.searchParams.get("mode");
   const browser=env.MAKASSAR_BROWSER_KEY,weather=env.MAKASSAR_WEATHER_KEY;
-  if(mode==="config")return browser&&browser!==weather?json({key:browser}):json({},503);
-  if(mode!=="conditions"||url.search!=="?mode=conditions")return json({},400);
-  if(!weather||browser===weather)return json({error:"configuration"},503);
-  let stage="throttle",timer;
+  const sku=products.get(mode);
+  if(!sku || url.search!=="?mode="+mode)return json({},400);
+  if(env.GOOGLE_PAUSED==="1" || !env.TWIN_USAGE || !env.BUDGET_SALT ||
+     browser===weather || !(mode==="conditions"?weather:browser))return json({},503);
+  // Do not issue a key or contact Google without a successful atomic reservation.
   try{
-    // Per-edge throttle markers contain no Google data, keys, addresses or client identifiers.
-    const marker=new Request(site+"/_makassar-weather-window");
-    const edge=globalThis.caches?.default;
-    if(edge&&await edge.match(marker))return json({},429);
-    if(edge)await edge.put(marker,new Response("1",{headers:{"Cache-Control":"public, max-age=10"}}));
-    stage="transport";
+    if(!await reserve(env.TWIN_USAGE,sku,request,undefined,env.BUDGET_SALT))
+      return json({error:"limit"},429);
+  }catch{return json({},503);}
+  if(mode!=="conditions")return json({key:browser});
+  let stage="transport",timer;
+  try{
+    // The global daily/monthly and per-client counters replace the per-edge marker.
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),7000);
     const response=await fetch("https://weather.googleapis.com/v1/currentConditions:lookup?location.latitude=-5.1340747&location.longitude=119.4390095&unitsSystem=METRIC",{

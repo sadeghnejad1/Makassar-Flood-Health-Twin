@@ -1,6 +1,6 @@
 import {network} from './network.js';
 import {city} from './city.js';
-import {providers,api} from './google.js';
+import {providers,api} from './google.js?v=limits1';
 const $=id=>document.getElementById(id);
 const message=s=>$('info').textContent=s;
 const load=async name=>(await fetch('assets/'+name+'.json')).json();
@@ -9,9 +9,11 @@ async function start(){
  const solve=network(D,R),dry=solve([]),scenario=() =>D.sc[$('scenario').selectedIndex];
  let frame,paths,cells,selected=-1,timer,queued;
  const local=city($('local'),D,R,B,choose);
- const ext=providers($('external'),D,R,()=>{
+ const ext=providers($('external'),D,R,reason=>{
     $('mode').value='city';localView();
-    message('Google layer unavailable. Showing the local study model. Check credentials, coverage or quota.');
+    message('');
+    $('mapnote').textContent=(reason==='limit'?'Usage limit reached. ':'Google layer unavailable. ')+
+      'Local map active · building heights estimated';
  });
  const layers=['water','hosp','loss','roads','buildings'];
  function localView(){
@@ -102,7 +104,9 @@ async function start(){
  <p>City view: ${B.ways.length.toLocaleString('en-US')} mapped building outlines. ${B.tagged} have a height or floor count (3.2 m per floor). Other buildings are displayed at 6 m. Google imagery availability varies. The risk overlay is independent of building geometry.</p>
  <p>© OpenStreetMap contributors, ODbL via Geofabrik. Buildings ${B.date.slice(0,10)}, network December 2026. ESA WorldCover 2021, Copernicus DEM GLO-30, modified Copernicus Climate Change Service information. <a href="https://github.com/sadeghnejad1/Makassar-Flood-Health-Twin">Methods and licenses</a> · <a href="assets/three-license.txt">Three.js</a>.</p>`);
 }
+let nextRefresh=0;
 $('weather').onclick=async()=>{
+ if(Date.now()<nextRefresh)return;
  const box=$('forecast');$('weather').disabled=true;
  try{
   const data=await api('conditions');
@@ -116,6 +120,13 @@ $('weather').onclick=async()=>{
    box.innerHTML='<a href="https://open-meteo.com/">Open-Meteo</a> · ';
    box.append(c.temperature_2m+' °C · '+c.precipitation+' mm / '+c.interval/60+' min · '+c.time.replace('T',' ')+' WITA');
   }catch{box.textContent='Current weather unavailable';}
- }finally{$('weather').disabled=false;}
+ }finally{
+   const button=$('weather');
+   const delay=box.textContent==='Current weather unavailable'?30000:300000;
+   nextRefresh=Date.now()+delay;
+   button.textContent=delay===30000?'Retry in 30s':'Current weather';
+   button.title='Refresh available at '+new Date(nextRefresh).toLocaleTimeString();
+   setTimeout(()=>{button.disabled=false;button.title='';button.textContent='↻  Current weather';},delay);
+ }
 };
 start().catch(e=>{console.error(e);message('Unable to open the city data. Reload to retry.');});
