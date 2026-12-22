@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://mikegeoai.com/makassar/"><title>Makassar · Flood & hospital access | MikeGeoAI</title>
+<link rel="stylesheet" href="style.css"><script src="assets/three.min.js" defer></script><script type="module" src="app.js"></script></head>
+<body><header><div><a href="/"><strong>MikeGeoAI</strong></a><span class="section">FIELD ATLAS &nbsp; / &nbsp; 02</span></div><button id="methods">Methods &amp; sources ↗</button></header>
+<main><div class="intro"><div><small>SOUTH SULAWESI &nbsp; / &nbsp; INDONESIA</small><h1>Makassar <em>Flood &amp; hospital access</em></h1></div>
+<div class="now"><button id="weather">↻ &nbsp; Current weather</button><div id="forecast" role="status">Separate from the 2023 storm</div></div></div>
+<div class="layout">
+<section class="view"><div id="map">
+<div id="local"></div><div id="external" hidden></div>
+<div class="bar"><select id="mode" aria-label="Map view"><option value="city">3D city model</option><option value="tiles">Google · 3D imagery</option><option value="traffic">Google · Live traffic</option></select>
+<details id="layers"><summary>Layers</summary><div><label><input type="checkbox" id="water" checked>Flood depth</label><label><input type="checkbox" id="hosp" checked>Hospitals</label><label><input type="checkbox" id="loss" checked>Access lost</label><label><input type="checkbox" id="roads">Flagged links</label><label><input type="checkbox" id="buildings" checked>Local buildings</label></div></details></div>
+<div class="nav"><button id="north" title="Reset to north">↑ N</button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="rotate" title="Rotate view">↻</button><button id="top">2D</button><button id="reset" aria-label="Reset view">⌂</button></div>
+<div id="info" role="status">Building city model…</div>
+<div class="legend"><span><i></i>5–15</span><span><i></i>15–30</span><span><i></i>≥30 cm</span><span><b>✚</b> Hospital</span><span><u>●</u> Lost access</span></div>
+</div><div class="caption"><span id="mapnote">OSM footprints · estimated heights · drag to pan</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>
+<div class="timeline"><div class="row"><button id="play">▶ Play</button><strong id="clock"></strong><button id="peak">Peak storage</button></div>
+<canvas id="series" height="62" width="1100" aria-label="Hourly rainfall bars and water storage curve"></canvas>
+<input type="range" id="time" min="0" aria-label="Storm time"><div class="ticks"><span>12 Feb</span><span>13 Feb</span><span>14 Feb</span><span>15 Feb</span><span>16 Feb</span></div></div>
+</section>
+<aside><small>01 &nbsp; / &nbsp; STORM SCENARIO</small><select id="scenario" aria-label="Storm scenario"><option>Reference</option><option>Constrained drainage</option><option>Heavier rainfall</option><option selected>Combined stress</option><option>Increased drainage</option></select>
+<div id="rain"></div><div class="metrics"><div><strong id="area"></strong>Land ≥15 cm</div><div><strong id="km"></strong>Flagged links</div></div>
+<div class="rule"><small>02 &nbsp; / &nbsp; HOSPITAL ACCESS</small>
+<p class="count"><strong id="lost"></strong> / 1,062</p><div class="track"><div></div></div>
+<p>Sample locations that lose a route to a hospital within 1.5 km.</p>
+<label for="origin">Inspect a location</label><select id="origin"></select><div id="route"></div></div>
+<button id="district">Inspect flooded block ↗</button>
+<button id="compare">Compare all scenarios ↗</button></aside></div>
+<footer>Simulation only · Uncalibrated SWMM model · No verified closures or emergency routing. <a href="https://github.com/sadeghnejad1/Makassar-Flood-Health-Twin">Research code ↗</a></footer></main>
+<dialog><form method="dialog"><button>Close ×</button></form><article></article></dialog>
+</body></html>

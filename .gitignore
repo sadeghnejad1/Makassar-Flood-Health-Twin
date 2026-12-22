@@ -1,3 +1,7 @@
 runs/
 __pycache__/
 *_small.png
+.env
+.env.*
+.dev.vars*
+/dist/fieldmap/
