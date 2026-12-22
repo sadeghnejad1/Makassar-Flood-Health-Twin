@@ -22,4 +22,8 @@ globalThis.fetch=async(url,init)=>{
 assert.deepEqual(await check('conditions'),[200,{temperature:27,weatherTime:'2026-12-21T12:00:00Z'}]);
 globalThis.fetch=async()=>new Response('private',{status:429});
 assert.deepEqual(await check('conditions'),[429,{}]);
+globalThis.fetch=async()=>new Response('private',{status:403});
+assert.deepEqual(await check('conditions'),[502,{error:'provider',status:403}]);
+globalThis.fetch=async()=>{throw Error('private')};
+assert.deepEqual(await check('conditions'),[503,{error:'transport'}]);
 console.log('Makassar key isolation and error handling passed');
